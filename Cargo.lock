@@ -417,8 +417,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "renpy-zed"
-version = "0.2.2"
+name = "renpy-devtools"
+version = "0.3.0"
 dependencies = [
  "zed_extension_api",
 ]

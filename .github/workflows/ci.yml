@@ -47,5 +47,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: extension-wasm
-          path: target/wasm32-wasip2/release/renpy_zed.wasm
+          path: target/wasm32-wasip2/release/renpy_devtools.wasm
           if-no-files-found: error
