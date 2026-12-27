@@ -1,6 +1,6 @@
 id = "renpy"
 name = "Ren'Py"
-version = "0.2.1"
+version = "0.2.2"
 schema_version = 1
 description = "Ren'Py language support for Zed: syntax highlighting, embedded Python, outline and formatting with renpy-language-server."
 repository = "https://github.com/rockettap/renpy-zed"

@@ -9,7 +9,7 @@ const ADAPTER_NAME: &str = "renpy";
 
 /// Server versions the launcher is allowed to start. The extension and the
 /// server are versioned together; widen this range only after testing.
-const SERVER_REQUIREMENT: &str = "renpy-language-server>=0.2,<0.3";
+const SERVER_REQUIREMENT: &str = "renpy-language-server>=0.3,<0.4";
 
 struct RenpyExtension;
 
@@ -159,7 +159,7 @@ impl RenpyExtension {
         resolve_command(settings_binary, |name| worktree.which(name)).ok_or_else(|| {
             format!(
                 "Could not find a compatible '{SERVER_NAME}' server. \
-                 Install it with `uv tool install 'renpy-language-server>=0.2,<0.3'` (Python 3.10+), \
+                 Install it with `uv tool install '{SERVER_REQUIREMENT}'` (Python 3.10+), \
                  or set `lsp.{SERVER_NAME}.binary.path` in Zed settings."
             )
         })
