@@ -3,8 +3,8 @@
 Ren'Py support for the [Zed](https://zed.dev) editor: syntax highlighting,
 embedded Python, outline, indentation and formatting through a language server.
 
-> **Status: 0.2.1.** Install the language server with
-> `uv tool install renpy-language-server`.
+> **Status: 0.2.2.** Install the language server with
+> `uv tool install "renpy-language-server>=0.3,<0.4"`.
 
 > Unofficial project, not affiliated with Ren'Py.
 
@@ -25,6 +25,10 @@ embedded Python, outline, indentation and formatting through a language server.
   variable names, comparisons, stray `$`, obsolete APIs, unknown labels and
   images, undefined screens, persistent/store variables and duplicate labels,
   with per-rule severity and open-file or whole-workspace modes
+- Syntax diagnostics through `renpy-language-server` for unterminated strings,
+  unbalanced brackets, dangling line continuations and indentation/block
+  structure, plus opt-in grammar checks for statements, Python, screen language
+  and ATL (`syntax_statement`, `syntax_python`, `syntax_screen`, `syntax_atl`)
 - Go to definition for labels, screens, transforms, images, layered images,
   characters, styles and variables, including local labels, automatic images
   and unambiguous Python member access (`self.x`, `Class.x`, `persistent.x`,
@@ -118,7 +122,7 @@ repository; the extension repository does not vendor a copy.
 ### 1. Install the language server
 
 ```bash
-uv tool install "renpy-language-server>=0.2,<0.3"
+uv tool install "renpy-language-server>=0.3,<0.4"
 ```
 
 `renpy-language-server` requires Python 3.10 or newer.
@@ -358,8 +362,9 @@ labels, menus, Python, screens/ATL and text parts.
 ## Troubleshooting
 
 - **`Could not find a compatible 'renpy-language-server' server`** — install it with
-  `uv tool install renpy-language-server`, or set `lsp.renpy-language-server.binary.path`. Zed started
-  from the GUI often does not inherit `~/.local/bin` from the shell.
+  `uv tool install "renpy-language-server>=0.3,<0.4"`, or set
+  `lsp.renpy-language-server.binary.path`. Zed started from the GUI often does
+  not inherit `~/.local/bin` from the shell.
 - **The server starts but formatting does nothing** — check that the language
   is `Ren'Py`, that `formatter` is `language_server`, and that `format_on_save`
   is `on`.
