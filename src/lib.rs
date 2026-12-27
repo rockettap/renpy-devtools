@@ -9,7 +9,7 @@ const ADAPTER_NAME: &str = "renpy";
 
 /// Server versions the launcher is allowed to start. The extension and the
 /// server are versioned together; widen this range only after testing.
-const SERVER_REQUIREMENT: &str = "renpy-language-server>=0.2,<0.3";
+const SERVER_REQUIREMENT: &str = "renpy-language-server>=0.3,<0.4";
 
 struct RenpyExtension;
 
@@ -128,6 +128,23 @@ fn task_debug_config(task: &TaskTemplate) -> Option<serde_json::Value> {
     }
 }
 
+/// Build the DAP invocation, keeping the launcher arguments of a resolved
+/// server command (for example ``uvx --from <requirement> ...``) and adding
+/// the ``dap`` subcommand last.
+fn dap_command(
+    user_provided: Option<String>,
+    resolved: impl FnOnce() -> Result<ResolvedCommand>,
+) -> Result<(String, Vec<String>)> {
+    if let Some(path) = user_provided.filter(|path| !path.trim().is_empty()) {
+        return Ok((path, vec!["dap".to_string()]));
+    }
+
+    let resolved = resolved()?;
+    let mut arguments = resolved.args;
+    arguments.push("dap".to_string());
+    Ok((resolved.command, arguments))
+}
+
 impl RenpyExtension {
     fn resolved_server_command(&mut self, worktree: &Worktree) -> Result<ResolvedCommand> {
         let settings_binary = LspSettings::for_worktree(SERVER_NAME, worktree)
@@ -142,7 +159,7 @@ impl RenpyExtension {
         resolve_command(settings_binary, |name| worktree.which(name)).ok_or_else(|| {
             format!(
                 "Could not find a compatible '{SERVER_NAME}' server. \
-                 Install it with `uv tool install 'renpy-language-server>=0.2,<0.3'` (Python 3.10+), \
+                 Install it with `uv tool install '{SERVER_REQUIREMENT}'` (Python 3.10+), \
                  or set `lsp.{SERVER_NAME}.binary.path` in Zed settings."
             )
         })
@@ -182,17 +199,16 @@ impl zed::Extension for RenpyExtension {
             return Err(format!("unknown debug adapter '{adapter_name}'"));
         }
 
-        let command = match user_provided_debug_adapter_path {
-            Some(path) if !path.trim().is_empty() => path,
-            _ => self.resolved_server_command(worktree)?.command,
-        };
+        let (command, arguments) = dap_command(user_provided_debug_adapter_path, || {
+            self.resolved_server_command(worktree)
+        })?;
         let configuration: serde_json::Value = serde_json::from_str(&config.config)
             .map_err(|err| format!("invalid debug configuration: {err}"))?;
         let request = request_kind(&configuration)?;
 
         Ok(DebugAdapterBinary {
             command: Some(command),
-            arguments: vec!["dap".to_string()],
+            arguments,
             envs: Vec::new(),
             cwd: Some(worktree.root_path()),
             connection: None,
@@ -343,6 +359,31 @@ mod tests {
     #[test]
     fn missing_server_is_an_error() {
         assert_eq!(resolve_command(None, no_tools), None);
+    }
+
+    #[test]
+    fn dap_keeps_launcher_arguments() {
+        let (command, arguments) = dap_command(None, || {
+            Ok::<_, String>(resolve_command(None, only(&["uvx"])).expect("uvx should resolve"))
+        })
+        .expect("the uvx launcher should resolve");
+
+        assert_eq!(command, "/usr/bin/uvx");
+        assert_eq!(
+            arguments,
+            ["--from", SERVER_REQUIREMENT, SERVER_NAME, "dap"]
+        );
+    }
+
+    #[test]
+    fn dap_prefers_an_explicit_path() {
+        let (command, arguments) = dap_command(Some("/custom/dap".into()), || {
+            panic!("the resolved command must not be consulted")
+        })
+        .expect("an explicit path should be used as-is");
+
+        assert_eq!(command, "/custom/dap");
+        assert_eq!(arguments, ["dap"]);
     }
 
     #[test]
