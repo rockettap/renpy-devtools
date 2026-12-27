@@ -4,7 +4,7 @@
 
 The extension, grammar and server are separate repositories:
 
-- `renpy-zed` (this repository): Zed extension, queries and launcher
+- `renpy-devtools` (this repository): Ren'Py DevTools Zed extension, queries and launcher
 - `renpy-tree-sitter`: grammar, parser tests and examples
 - `renpy-language-server`: language server and formatter
 

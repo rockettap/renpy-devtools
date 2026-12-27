@@ -1,6 +1,6 @@
-name = "Ren'Py"
+name = "Ren'Py DevTools"
 grammar = "renpy"
-debuggers = ["renpy"]
+debuggers = ["renpy-devtools"]
 code_fence_block_name = "renpy"
 path_suffixes = ["rpy", "rpym", "renpy"]
 line_comments = ["# "]

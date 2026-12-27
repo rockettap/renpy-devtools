@@ -21,8 +21,8 @@ def check(label: str, condition: bool, detail: str = "") -> None:
         failures.append(label)
 
 
-snippets_path = ROOT / "snippets" / "ren'py.json"
-check("the snippet file uses the Ren'Py scope name", snippets_path.is_file())
+snippets_path = ROOT / "snippets" / "ren'py devtools.json"
+check("the snippet file matches the lowercase language name", snippets_path.is_file())
 snippets = json.loads(snippets_path.read_text(encoding="utf-8"))
 
 required_snippets = {
@@ -68,13 +68,28 @@ for name, snippet in snippets.items():
 check("snippet prefixes are unique", len(prefixes) == len(set(prefixes)), str(prefixes))
 
 manifest = (ROOT / "extension.toml").read_text(encoding="utf-8")
+check("the extension id is unique", 'id = "renpy-devtools"' in manifest)
+check("the extension name is Ren'Py DevTools", 'name = "Ren\'Py DevTools"' in manifest)
+check(
+    "the extension repository uses renpy-devtools",
+    'repository = "https://github.com/rockettap/renpy-devtools"' in manifest,
+)
 check(
     "the snippet file is registered",
-    'snippets = ["./snippets/ren\'py.json"]' in manifest,
+    'snippets = ["./snippets/ren\'py devtools.json"]' in manifest,
+)
+check(
+    "the language server targets Ren'Py DevTools",
+    'languages = ["Ren\'Py DevTools"]' in manifest,
+)
+check(
+    "the language server receives the renpy-devtools language id",
+    '"Ren\'Py DevTools" = "renpy-devtools"' in manifest,
 )
 check("the grammar revision is still pinned", re.search(r"^rev = \"[0-9a-f]{40}\"$", manifest, re.M) is not None)
 
 config = (LANGUAGE / "config.toml").read_text(encoding="utf-8")
+check("the language name is Ren'Py DevTools", 'name = "Ren\'Py DevTools"' in config)
 check("Markdown fences use the renpy name", 'code_fence_block_name = "renpy"' in config)
 check(
     "the renpy suffix resolves Markdown fences",
@@ -154,10 +169,13 @@ check(
     ),
 )
 
-check("the Ren'Py debugger is registered", 'debuggers = ["renpy"]' in config)
-check("the debug adapter is declared", "[debug_adapters.renpy]" in manifest)
-check("the debug locator is declared", "[debug_locators.renpy]" in manifest)
-schema_path = ROOT / "debug_adapter_schemas" / "renpy.json"
+check(
+    "the Ren'Py DevTools debugger is registered",
+    'debuggers = ["renpy-devtools"]' in config,
+)
+check("the debug adapter is declared", "[debug_adapters.renpy-devtools]" in manifest)
+check("the debug locator is declared", "[debug_locators.renpy-devtools]" in manifest)
+schema_path = ROOT / "debug_adapter_schemas" / "renpy-devtools.json"
 check("the debug adapter schema exists", schema_path.is_file())
 schema = json.loads(schema_path.read_text(encoding="utf-8"))
 check("the schema requires a request", schema.get("required") == ["request"])
@@ -171,6 +189,10 @@ for field in ("sdk", "project", "warp", "command", "args", "env"):
 ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
 check("CI runs the asset test", "tests/test_extension_assets.py" in ci)
 check("CI runs the task test", "tests/test_tasks.py" in ci)
+check(
+    "CI uploads the renamed extension artifact",
+    "target/wasm32-wasip2/release/renpy_devtools.wasm" in ci,
+)
 
 if failures:
     print(f"\n{len(failures)} FAILURE(S)")

@@ -1,13 +1,13 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Ren'Py launch configuration",
+  "title": "Ren'Py DevTools launch configuration",
   "description": "Launch a Ren'Py game through an installed SDK. Only launch is supported; breakpoints, stepping and variable inspection are not implemented yet.",
   "type": "object",
   "required": ["request"],
   "properties": {
     "adapter": {
       "type": "string",
-      "description": "The debug adapter to use — \"renpy\" for these configurations."
+      "description": "The debug adapter to use — \"renpy-devtools\" for these configurations."
     },
     "label": {
       "type": "string",
