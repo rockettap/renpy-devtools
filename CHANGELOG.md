@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.2 - 2026-12-27
+
+- Support `renpy-language-server` 0.3.x and require
+  `renpy-language-server>=0.3,<0.4`.
+- Syntax diagnostics through `renpy-language-server`: the default-on `syntax`
+  rule reports unterminated strings, unbalanced brackets, dangling line
+  continuations and indentation/block structure, and the opt-in
+  `syntax_statement`, `syntax_python`, `syntax_screen` and `syntax_atl` rules
+  add conservative grammar checks for statements, Python, screen language and
+  ATL.
+- Keep launcher arguments when starting the debug adapter, so the `uvx` and
+  `uv tool run` fallbacks pass `--from` and the `dap` subcommand correctly.
+
 ## 0.2.1 - 2026-11-06
 
 - The run, lint and compile tasks now also look for `renpy-*-sdk` in
