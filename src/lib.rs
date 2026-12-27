@@ -5,7 +5,7 @@ use zed_extension_api::{
 };
 
 const SERVER_NAME: &str = "renpy-language-server";
-const ADAPTER_NAME: &str = "renpy";
+const ADAPTER_NAME: &str = "renpy-devtools";
 
 /// Server versions the launcher is allowed to start. The extension and the
 /// server are versioned together; widen this range only after testing.

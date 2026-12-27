@@ -1,9 +1,10 @@
-# renpy-zed
+# Ren'Py DevTools
 
 Ren'Py support for the [Zed](https://zed.dev) editor: syntax highlighting,
 embedded Python, outline, indentation and formatting through a language server.
+The extension id is `renpy-devtools`.
 
-> **Status: 0.2.2.** Install the language server with
+> **Status: 0.3.0.** Install the language server with
 > `uv tool install "renpy-language-server>=0.3,<0.4"`.
 
 > Unofficial project, not affiliated with Ren'Py.
@@ -75,7 +76,7 @@ Three repositories, three jobs:
 
 | Component             | Repository                                                                              | Language                   | Role                                                       |
 | --------------------- | --------------------------------------------------------------------------------------- | -------------------------- | ---------------------------------------------------------- |
-| Zed extension `renpy` | [`rockettap/renpy-zed`](https://github.com/rockettap/renpy-zed)                         | Rust (launcher) + queries  | Registers the language, ships queries, launches the server |
+| Zed extension `renpy-devtools` | [`rockettap/renpy-devtools`](https://github.com/rockettap/renpy-devtools) | Rust (launcher) + queries | Registers the language, ships queries, launches the server |
 | Grammar               | [`rockettap/renpy-tree-sitter`](https://github.com/rockettap/renpy-tree-sitter)         | JavaScript DSL + C scanner | Parses Ren'Py constructs, exposes Python fragments         |
 | Language server       | [`rockettap/renpy-language-server`](https://github.com/rockettap/renpy-language-server) | Python (uv, pygls)         | Formatting, diagnostics, navigation, completion and DAP    |
 
@@ -86,7 +87,7 @@ flowchart TB
   A --> B["renpy-tree-sitter<br/>(highlight, outline,<br/>indent, injections)"]
   A --> C["renpy-language-server (LSP)<br/>(format, diagnostics,<br/>navigation)"]
 
-  B --> D["Zed extension<br/>(renpy)"]
+  B --> D["Zed extension<br/>(renpy-devtools)"]
   D -->|"launches"| C
 ```
 
@@ -136,9 +137,13 @@ uv tool install --editable ./renpy-language-server
 
 ### 2. Install the extension
 
-Once the extension is published, install **Ren'Py** from the Zed extension
-catalog. To try the current source, clone this repository, run
+Once the extension is published, install **Ren'Py DevTools** from the Zed
+extension catalog. To try the current source, clone this repository, run
 **`zed: install dev extension`**, and select the cloned directory.
+
+Upgrading from `renpy-zed`? Replace `"Ren'Py"` language keys with
+`"Ren'Py DevTools"` in Zed settings and `"renpy"` debug adapters with
+`"renpy-devtools"` in `.zed/debug.json`.
 
 Zed compiles extensions to `wasm32-wasip2`; with Rust installed via `rustup`
 the target is added automatically.
@@ -191,12 +196,12 @@ command palette):
 [
   {
     "label": "Ren'Py: run game",
-    "adapter": "renpy",
+    "adapter": "renpy-devtools",
     "request": "launch"
   },
   {
     "label": "Ren'Py: run from cursor",
-    "adapter": "renpy",
+    "adapter": "renpy-devtools",
     "request": "launch",
     "warp": "$ZED_FILE:$ZED_ROW"
   }
@@ -212,7 +217,7 @@ The same configurations also appear as debug variants beside the run tasks
 [
   {
     "label": "Ren'Py: run with a clean save",
-    "adapter": "renpy",
+    "adapter": "renpy-devtools",
     "request": "launch",
     "sdk": "/Applications/renpy-8.5.3-sdk",
     "project": "$ZED_WORKTREE_ROOT",
@@ -244,7 +249,7 @@ scripts from ".../game". Did you mean "game/legacy_dlc_day_two.rpy"?
 ```json
 {
   "languages": {
-    "Ren'Py": {
+    "Ren'Py DevTools": {
       "formatter": "language_server",
       "format_on_save": "on"
     }
@@ -263,7 +268,7 @@ cargo test --lib
 cargo build --release --target wasm32-wasip2
 ```
 
-`cargo build` produces `target/wasm32-wasip2/release/renpy_zed.wasm`. Zed
+`cargo build` produces `target/wasm32-wasip2/release/renpy_devtools.wasm`. Zed
 builds this for dev extensions too; the file is not committed.
 
 ### Grammar and queries
@@ -324,13 +329,13 @@ been validated against real Ren'Py scripts (see below).
 ## Repository layout
 
 ```
-renpy-zed/
-├── extension.toml              # id = "renpy", grammar + language server
+renpy-devtools/
+├── extension.toml              # id = "renpy-devtools", grammar + language server
 ├── Cargo.toml                  # crate-type = ["cdylib"], zed_extension_api
 ├── src/lib.rs                  # LSP/DAP resolution, launch and scenarios
-├── snippets/ren'py.json        # language snippets (scope = Ren'Py)
+├── snippets/ren'py devtools.json  # snippets for language Ren'Py DevTools
 ├── debug_adapter_schemas/
-│   └── renpy.json              # launch-only debug configuration schema
+│   └── renpy-devtools.json     # launch-only debug configuration schema
 ├── languages/renpy/
 │   ├── config.toml             # name, suffixes, brackets and overrides
 │   ├── highlights.scm
@@ -366,8 +371,8 @@ labels, menus, Python, screens/ATL and text parts.
   `lsp.renpy-language-server.binary.path`. Zed started from the GUI often does
   not inherit `~/.local/bin` from the shell.
 - **The server starts but formatting does nothing** — check that the language
-  is `Ren'Py`, that `formatter` is `language_server`, and that `format_on_save`
-  is `on`.
+  is `Ren'Py DevTools`, that `formatter` is `language_server`, and that
+  `format_on_save` is `on`.
 - **No highlighting at all** — a query failed to compile. Run
   `scripts/check-grammar.sh`; a single stale node name disables the whole
   query file.

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0 - 2026-12-27
+
+- **Renamed** the extension from `renpy-zed` to **Ren'Py DevTools**
+  (`renpy-devtools`). The repository is now
+  <https://github.com/rockettap/renpy-devtools>, the Zed extension id is
+  `renpy-devtools`, and the Zed language is named `Ren'Py DevTools`.
+- The language server now receives `renpy-devtools` as the LSP `languageId`.
+  Update language-specific Zed settings from `"Ren'Py"` to
+  `"Ren'Py DevTools"`.
+- The debug adapter and debug locator are now named `renpy-devtools`. Update
+  existing `.zed/debug.json` configurations from `"adapter": "renpy"` to
+  `"adapter": "renpy-devtools"`.
+- Renamed the snippet and debug adapter schema files to match the new language
+  and adapter names.
+- New installations resolve `renpy-language-server` 0.3.1, which sorts
+  automatic image and audio file completions after declared images and audio
+  variables.
+
 ## 0.2.2 - 2026-12-27
 
 - Support `renpy-language-server` 0.3.x and require
